@@ -528,6 +528,112 @@ void main() {
     await teardown(tester, db);
   });
 
+  testWidgets('image : toujours suivre la suggestion, choix à la main par passage', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.5;
+    addTearDown(tester.view.reset);
+    final ai = _FakeToneService();
+    // Miel retenu ; Jean 11:35 (épreuve → Cacao), Jean 3:16 (amour → Aurore), Genèse 5:5 (aucune suggestion).
+    final db = await pumpApp(
+      tester,
+      settings: {'onboarded': '1', 'verseImageTheme': 'honey'},
+      overrides: [aiToneServiceProvider.overrideWithValue(ai)],
+    );
+    await waitFor(tester, find.text('Lire et répondre'));
+    unawaited(
+      VerseImageScreen.open(tester.element(find.text('Lire et répondre')), [
+        VerseRef.parse('43:11:35'),
+        VerseRef.parse('43:3:16'),
+        VerseRef.parse('1:5:5'),
+      ]),
+    );
+    await waitFor(tester, find.text('Image du verset'));
+    VerseImageTheme shown() => tester.widget<VerseCard>(find.byType(VerseCard)).theme;
+    expect(shown(), VerseImageTheme.honey, reason: 'suggestion proposée, pas imposée');
+    expect(find.text('Toujours suivre la suggestion'), findsOneWidget);
+    expect(ai.asked, isEmpty, reason: 'questions IA désactivées : rien ne part tout seul');
+
+    await tester.ensureVisible(find.byKey(const ValueKey('tone-follow')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('tone-follow')));
+    await settle(tester);
+    Future<Map<String, String>> saved() async {
+      final rows = await tester.runAsync(() => db.select(db.settingsEntries).get());
+      return {for (final r in rows!) r.key: r.value};
+    }
+
+    expect((await saved())['verseImageFollowTone'], '1');
+    expect(shown(), VerseImageTheme.cacao);
+    expect(find.text('Appliqué'), findsOneWidget);
+    await _tapVisible(tester, find.text('Jn 3:16'));
+    await settle(tester);
+    expect(shown(), VerseImageTheme.dawn);
+
+    // Choix à la main pour ce passage : il l'emporte, et devient la couleur retenue.
+    await tester.ensureVisible(find.byKey(const ValueKey('image-theme-burgundy')));
+    await tester.tap(find.byKey(const ValueKey('image-theme-burgundy')));
+    await settle(tester);
+    expect(shown(), VerseImageTheme.burgundy);
+    expect((await saved())['verseImageTheme'], 'burgundy');
+    await _tapVisible(tester, find.text('Jn 11:35'));
+    await settle(tester);
+    expect(shown(), VerseImageTheme.cacao, reason: 'les autres passages suivent toujours leur suggestion');
+    await _tapVisible(tester, find.text('Gn 5:5'));
+    await settle(tester);
+    expect(find.text('Pas de suggestion pour ce passage : choisissez librement.'), findsOneWidget);
+    expect(shown(), VerseImageTheme.burgundy, reason: 'sans suggestion : la couleur retenue');
+    // « Appliquer » rend la suggestion au passage choisi à la main.
+    await _tapVisible(tester, find.text('Jn 3:16'));
+    await settle(tester);
+    expect(shown(), VerseImageTheme.burgundy);
+    await tester.ensureVisible(find.byKey(const ValueKey('tone-apply')));
+    await tester.tap(find.byKey(const ValueKey('tone-apply')));
+    await settle(tester);
+    expect(shown(), VerseImageTheme.dawn);
+    expect(tester.takeException(), isNull);
+    await teardown(tester, db);
+  });
+
+  testWidgets('image : questions IA activées → avis de l’IA demandé tout seul, une fois par passage', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.5;
+    addTearDown(tester.view.reset);
+    final ai = _FakeToneService()..answer = VerseTone.hope;
+    final db = await pumpApp(
+      tester,
+      settings: {'onboarded': '1', 'aiQuestions': '1', 'verseImageFollowTone': '1'},
+      overrides: [aiToneServiceProvider.overrideWithValue(ai)],
+    );
+    await waitFor(tester, find.text('Lire et répondre'));
+    unawaited(
+      VerseImageScreen.open(tester.element(find.text('Lire et répondre')), [
+        VerseRef.parse('43:11:35'),
+        VerseRef.parse('43:3:16'),
+      ]),
+    );
+    await waitFor(tester, find.text('Image du verset'));
+    await settle(tester);
+    expect(ai.asked, ['43:11:35']);
+    expect(find.text('Suggéré par l’IA (espérance) : Miel'), findsOneWidget);
+    expect(tester.widget<VerseCard>(find.byType(VerseCard)).theme, VerseImageTheme.honey, reason: 'suivie aussitôt');
+    // Échec silencieux (hors connexion) : pas de message, la suggestion hors ligne reste.
+    ai.error = ApiException('NETWORK', '');
+    await _tapVisible(tester, find.text('Jn 3:16'));
+    await settle(tester);
+    expect(ai.asked, ['43:11:35', '43:3:16']);
+    expect(find.textContaining('Pas de connexion'), findsNothing);
+    expect(find.text('Suggéré pour ce passage (amour) : Aurore'), findsOneWidget);
+    expect(find.text('L’avis de l’IA est demandé automatiquement, car les questions rédigées par IA sont activées.'),
+        findsOneWidget);
+    // Retour sur les passages : aucune nouvelle demande.
+    await _tapVisible(tester, find.text('Jn 11:35'));
+    await settle(tester);
+    await _tapVisible(tester, find.text('Jn 3:16'));
+    await settle(tester);
+    expect(ai.asked, ['43:11:35', '43:3:16']);
+    await teardown(tester, db);
+  });
+
   testWidgets('image : refus de l’IA (quota) → message, suggestion hors ligne gardée (petit écran)', (tester) async {
     // 320 points de large : rien ne déborde (boutons de format et d'écriture, pastilles).
     tester.view.physicalSize = const Size(800, 1600);
@@ -553,6 +659,15 @@ void main() {
     expect(find.text('Suggéré pour ce passage (amour) : Aurore'), findsOneWidget);
     final button = tester.widget<ButtonStyleButton>(find.byKey(const ValueKey('tone-ask-ai')));
     expect(button.onPressed, isNull, reason: 'quota épuisé : bouton désactivé');
+    // Quatre écritures sur 320 points : les puces passent à la ligne, sans débordement.
+    await tester.pump(const Duration(seconds: 8)); // le message s'efface
+    await tester.ensureVisible(find.byKey(const ValueKey('image-font-calligraphy')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('image-font-calligraphy')));
+    await settle(tester);
+    final rows = await tester.runAsync(() => db.select(db.settingsEntries).get());
+    expect({for (final r in rows!) r.key: r.value}['verseImageFont'], 'calligraphy');
+    expect(tester.takeException(), isNull);
     await teardown(tester, db);
   });
 
@@ -652,6 +767,17 @@ void main() {
 }
 
 /// Service IA simulé : aucune requête réseau.
+/// Fait défiler jusqu'à [finder], attend la fin du défilement, puis appuie.
+Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
+  // Liste paresseuse : un élément loin au-dessus n'est plus construit, on remonte.
+  if (finder.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(finder, -200, scrollable: find.byType(Scrollable).first);
+  }
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+}
+
 class _FakeToneService extends AiToneService {
   _FakeToneService() : super(api: ApiClient(baseUrl: 'http://invalid.test'), deviceId: () async => 'appareil-de-test-0001');
 

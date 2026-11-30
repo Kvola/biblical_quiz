@@ -263,6 +263,13 @@ class _VerseImageScreenState extends ConsumerState<VerseImageScreen> {
   /// Suggestions IA restantes aujourd'hui (connu après une première demande).
   int? _aiLeft;
 
+  /// « Toujours suivre la suggestion » : couleurs choisies à la main pour un
+  /// passage précis (elles l'emportent sur la suggestion, pour cet écran).
+  final _manual = <String, VerseImageTheme>{};
+
+  /// Passages déjà soumis automatiquement à l'IA (une seule fois chacun).
+  final _autoAsked = <String>{};
+
   Future<void> _share(String filename) async {
     final l = context.l10n;
     setState(() => _busy = true);
@@ -279,7 +286,9 @@ class _VerseImageScreenState extends ConsumerState<VerseImageScreen> {
     }
   }
 
-  Future<void> _askAi(VerseRef verseRef) async {
+  /// [quiet] : demande automatique, sans message en cas d'échec (le bouton
+  /// « Demander à l'IA » reste là pour réessayer).
+  Future<void> _askAi(VerseRef verseRef, {bool quiet = false}) async {
     final l = context.l10n;
     setState(() => _asking = verseRef.code);
     try {
@@ -290,22 +299,43 @@ class _VerseImageScreenState extends ConsumerState<VerseImageScreen> {
       );
     } on ApiException catch (e) {
       if (!mounted) return;
-      context.toast(switch (e.code) {
-        _ when e.isNetwork => l.toneAiOffline,
-        'AI_QUOTA' || 'AI_NETWORK_QUOTA' || 'AI_SERVER_QUOTA' => l.toneAiQuota,
-        _ => l.toneAiUnavailable,
-      });
+      if (!quiet) {
+        context.toast(switch (e.code) {
+          _ when e.isNetwork => l.toneAiOffline,
+          'AI_QUOTA' || 'AI_NETWORK_QUOTA' || 'AI_SERVER_QUOTA' => l.toneAiQuota,
+          _ => l.toneAiUnavailable,
+        });
+      }
       if (e.code == 'AI_QUOTA') setState(() => _aiLeft = 0);
     } catch (_) {
-      if (mounted) context.toast(l.toneAiUnavailable);
+      if (mounted && !quiet) context.toast(l.toneAiUnavailable);
     } finally {
       if (mounted) setState(() => _asking = null);
     }
   }
 
-  void _setTheme(VerseImageTheme t) => ref
-      .read(settingsRepoProvider)
-      .setVerseImageTheme(t == VerseImageTheme.fallback ? null : t.id);
+  /// Couleurs choisies à la main : retenues (elles servent aussi quand un
+  /// passage n'a pas de suggestion) et, si l'on suit la suggestion, gardées
+  /// pour ce passage.
+  void _pickTheme(VerseImageTheme t, VerseRef verseRef, {required bool follow}) {
+    if (follow) setState(() => _manual[verseRef.code] = t);
+    ref
+        .read(settingsRepoProvider)
+        .setVerseImageTheme(t == VerseImageTheme.fallback ? null : t.id);
+  }
+
+  void _applySuggestion(VerseImageTheme t, VerseRef verseRef, {required bool follow}) {
+    if (follow) {
+      setState(() => _manual.remove(verseRef.code));
+    } else {
+      _pickTheme(t, verseRef, follow: false);
+    }
+  }
+
+  void _setFollow(bool v) {
+    setState(_manual.clear);
+    ref.read(settingsRepoProvider).setVerseImageFollowTone(v);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -315,7 +345,9 @@ class _VerseImageScreenState extends ConsumerState<VerseImageScreen> {
     final bible = ref.watch(bibleProvider(t)).value;
     final settings = ref.watch(settingsProvider).value;
     // Choix retenus d'une fois sur l'autre.
-    final theme = VerseImageTheme.byId(settings?.verseImageTheme);
+    final saved = VerseImageTheme.byId(settings?.verseImageTheme);
+    final follow = settings?.verseImageFollowTone ?? false;
+    final autoAi = settings?.aiQuestions ?? false;
     final format = VerseImageFormat.byId(settings?.verseImageFormat);
     final font = VerseImageFont.byId(settings?.verseImageFont);
     final verseRef = widget.refs[_selected.clamp(0, widget.refs.length - 1)];
@@ -327,6 +359,20 @@ class _VerseImageScreenState extends ConsumerState<VerseImageScreen> {
     final aiTone = ref.read(aiToneServiceProvider).known(verseRef);
     final tone = aiTone ?? guessVerseTone(passage.map((v) => v.text).join(' '));
     final suggested = tone == null ? null : VerseImageTheme.forTone(tone);
+    final theme = _manual[verseRef.code] ?? (follow ? suggested ?? saved : saved);
+    // Questions rédigées par IA activées : l'envoi de références au serveur est
+    // déjà accepté, l'avis de l'IA est donc demandé sans attendre (une fois par
+    // passage ; un passage déjà classé ne coûte rien).
+    if (autoAi &&
+        passage.isNotEmpty &&
+        aiTone == null &&
+        _asking == null &&
+        _aiLeft != 0 &&
+        _autoAsked.add(verseRef.code)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _askAi(verseRef, quiet: true);
+      });
+    }
     final (width, height) = format.pixels;
     return Scaffold(
       appBar: AppBar(title: Text(l.shareImageTitle)),
@@ -427,7 +473,7 @@ class _VerseImageScreenState extends ConsumerState<VerseImageScreen> {
                   VerseThemePicker(
                     selected: theme,
                     suggested: suggested,
-                    onSelected: _setTheme,
+                    onSelected: (t) => _pickTheme(t, verseRef, follow: follow),
                   ),
                   const SizedBox(height: 8),
                   _ToneSuggestion(
@@ -436,7 +482,10 @@ class _VerseImageScreenState extends ConsumerState<VerseImageScreen> {
                     current: theme,
                     asking: _asking == verseRef.code,
                     aiLeft: _aiLeft,
-                    onApply: _setTheme,
+                    follow: follow,
+                    autoAi: autoAi,
+                    onFollow: _setFollow,
+                    onApply: (t) => _applySuggestion(t, verseRef, follow: follow),
                     onAskAi: _asking != null ? null : () => _askAi(verseRef),
                   ),
                   const SizedBox(height: 16),
@@ -471,35 +520,34 @@ class _VerseImageScreenState extends ConsumerState<VerseImageScreen> {
                   ),
                   const SizedBox(height: 16),
                   _OptionTitle(l.imageFont),
-                  Center(
-                    child: SegmentedButton<VerseImageFont>(
-                      key: const ValueKey('image-font'),
-                      showSelectedIcon: false,
-                      segments: [
-                        for (final f in VerseImageFont.values)
-                          ButtonSegment(
-                            value: f,
-                            // Chaque choix s'écrit dans sa propre écriture.
-                            label: Text(
-                              f.label(l),
-                              style: TextStyle(
-                                fontFamily: f.family,
-                                fontSize: f == VerseImageFont.script
-                                    ? 18
-                                    : null,
-                              ),
+                  // Quatre écritures : des puces qui passent à la ligne au besoin
+                  // (un bouton segmenté déborderait sur un petit écran).
+                  Wrap(
+                    key: const ValueKey('image-font'),
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final f in VerseImageFont.values)
+                        ChoiceChip(
+                          key: ValueKey('image-font-${f.id}'),
+                          showCheckmark: false,
+                          // Chaque choix s'écrit dans sa propre écriture.
+                          label: Text(
+                            f.label(l),
+                            style: TextStyle(
+                              fontFamily: f.family,
+                              fontSize: f.labelSize,
                             ),
                           ),
-                      ],
-                      selected: {font},
-                      onSelectionChanged: (v) => ref
-                          .read(settingsRepoProvider)
-                          .setVerseImageFont(
-                            v.first == VerseImageFont.classic
-                                ? null
-                                : v.first.id,
-                          ),
-                    ),
+                          selected: f == font,
+                          onSelected: (_) => ref
+                              .read(settingsRepoProvider)
+                              .setVerseImageFont(
+                                f == VerseImageFont.classic ? null : f.id,
+                              ),
+                        ),
+                    ],
                   ),
                 ],
               ),
@@ -532,6 +580,9 @@ class _ToneSuggestion extends StatelessWidget {
     required this.current,
     required this.asking,
     required this.aiLeft,
+    required this.follow,
+    required this.autoAi,
+    required this.onFollow,
     required this.onApply,
     required this.onAskAi,
   });
@@ -541,6 +592,13 @@ class _ToneSuggestion extends StatelessWidget {
   final VerseImageTheme current;
   final bool asking;
   final int? aiLeft;
+
+  /// « Toujours suivre la suggestion » activé.
+  final bool follow;
+
+  /// L'IA est consultée automatiquement (questions rédigées par IA activées).
+  final bool autoAi;
+  final ValueChanged<bool> onFollow;
   final ValueChanged<VerseImageTheme> onApply;
   final VoidCallback? onAskAi;
 
@@ -603,7 +661,10 @@ class _ToneSuggestion extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.only(left: 4, right: 4),
-                child: Text(l.toneAskAiPrivacy, style: textTheme.bodySmall),
+                child: Text(
+                  autoAi ? l.toneAutoAi : l.toneAskAiPrivacy,
+                  style: textTheme.bodySmall,
+                ),
               ),
             ],
             if (aiLeft != null) ...[
@@ -613,6 +674,16 @@ class _ToneSuggestion extends StatelessWidget {
                 child: Text(l.toneAiLeft(aiLeft!), style: textTheme.bodySmall),
               ),
             ],
+            const Divider(height: 16),
+            SwitchListTile(
+              key: const ValueKey('tone-follow'),
+              dense: true,
+              contentPadding: const EdgeInsets.only(left: 4),
+              title: Text(l.toneFollow, style: textTheme.bodyMedium),
+              subtitle: follow ? Text(l.toneFollowHint) : null,
+              value: follow,
+              onChanged: onFollow,
+            ),
           ],
         ),
       ),

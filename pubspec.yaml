@@ -2,7 +2,7 @@ name: biblical_quiz
 description: "Quiz biblique — lire et comprendre la Bible (Louis Segond 1910 / King James 1769)."
 publish_to: 'none'
 
-version: 1.15.0+21
+version: 1.16.0+22
 
 environment:
   sdk: ^3.13.7
@@ -52,13 +52,17 @@ flutter:
     - assets/content/paths/
     - assets/branding/
     - assets/fonts/OFL-Caveat.txt
+    - assets/fonts/OFL-GreatVibes.txt
   fonts:
-    # Écriture manuscrite de l'image à partager (SIL OFL 1.1, voir
-    # assets/fonts/OFL-Caveat.txt) : graisse 500, réduite aux caractères des
-    # deux Bibles et du latin étendu (scripts/subset_caveat.py).
+    # Écritures manuscrite et calligraphique de l'image à partager (SIL OFL 1.1,
+    # voir assets/fonts/OFL-*.txt) : réduites aux caractères des deux Bibles et
+    # du latin étendu (scripts/subset_fonts.py).
     - family: Caveat
       fonts:
         - asset: assets/fonts/Caveat-Medium.ttf
+    - family: GreatVibes
+      fonts:
+        - asset: assets/fonts/GreatVibes-Regular.ttf
 
 flutter_launcher_icons:
   image_path: "assets/branding/icon-full.png"

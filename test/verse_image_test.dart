@@ -190,7 +190,8 @@ void main() {
       expect(VerseImageFont.byId(null), VerseImageFont.classic);
       expect(VerseImageFont.byId('script'), VerseImageFont.script);
       expect([...VerseImageFormat.values.map((f) => f.id), ...VerseImageFont.values.map((f) => f.id)],
-          ['portrait', 'square', 'story', 'classic', 'modern', 'script']);
+          ['portrait', 'square', 'story', 'classic', 'modern', 'script', 'calligraphy']);
+      expect(VerseImageFont.byId('calligraphy').family, 'GreatVibes');
     });
 
     test('taille ajustée : le texte tient toujours, la plus grande possible', () {

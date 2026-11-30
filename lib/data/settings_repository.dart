@@ -19,6 +19,7 @@ class AppSettings {
     this.verseImageTheme,
     this.verseImageFormat,
     this.verseImageFont,
+    this.verseImageFollowTone = false,
     this.aiQuestions = false,
   });
 
@@ -36,6 +37,10 @@ class AppSettings {
 
   /// Écriture du verset sur l'image (`VerseImageFont`) ; null : classique.
   final String? verseImageFont;
+
+  /// Toujours suivre la suggestion : chaque passage s'ouvre dans les couleurs
+  /// suggérées pour son ton ; [verseImageTheme] sert quand il n'y en a pas.
+  final bool verseImageFollowTone;
 
   /// Ancien réglage (jusqu'à 1.13) : `verseImageLight` = « 1 » → crème.
   static String? _imageTheme(Map<String, String> m) {
@@ -110,6 +115,7 @@ class AppSettings {
       verseImageTheme: _imageTheme(m),
       verseImageFormat: m['verseImageFormat'],
       verseImageFont: m['verseImageFont'],
+      verseImageFollowTone: m['verseImageFollowTone'] == '1',
       aiQuestions: m['aiQuestions'] == '1',
       themeMode: switch (m['theme']) {
         'light' => 'light',
@@ -151,6 +157,7 @@ class SettingsRepository {
   /// [id] null : valeur par défaut (la clé est effacée).
   Future<void> setVerseImageFormat(String? id) => _set('verseImageFormat', id);
   Future<void> setVerseImageFont(String? id) => _set('verseImageFont', id);
+  Future<void> setVerseImageFollowTone(bool v) => _set('verseImageFollowTone', v ? '1' : null);
   Future<void> setAiQuestions(bool v) => _set('aiQuestions', v ? '1' : null);
   Future<void> setKeepScreenOn(bool v) => _set('keepScreenOn', v ? null : '0');
   Future<void> setNotesLastBackup(DateTime when) => _set('notesLastBackup', '${when.millisecondsSinceEpoch}');

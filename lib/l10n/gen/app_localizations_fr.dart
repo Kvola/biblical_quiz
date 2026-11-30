@@ -463,6 +463,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get imageFontScript => 'Manuscrite';
 
   @override
+  String get imageFontCalligraphy => 'Calligraphie';
+
+  @override
+  String get toneFollow => 'Toujours suivre la suggestion';
+
+  @override
+  String get toneFollowHint =>
+      'Chaque passage s’ouvre dans ses couleurs suggérées ; vos couleurs choisies servent quand il n’y a pas de suggestion.';
+
+  @override
+  String get toneAutoAi =>
+      'L’avis de l’IA est demandé automatiquement, car les questions rédigées par IA sont activées.';
+
+  @override
   String get tonePeace => 'paix';
 
   @override

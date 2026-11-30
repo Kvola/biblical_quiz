@@ -860,6 +860,30 @@ abstract class AppLocalizations {
   /// **'Manuscrite'**
   String get imageFontScript;
 
+  /// No description provided for @imageFontCalligraphy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Calligraphie'**
+  String get imageFontCalligraphy;
+
+  /// No description provided for @toneFollow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toujours suivre la suggestion'**
+  String get toneFollow;
+
+  /// No description provided for @toneFollowHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque passage s’ouvre dans ses couleurs suggérées ; vos couleurs choisies servent quand il n’y a pas de suggestion.'**
+  String get toneFollowHint;
+
+  /// No description provided for @toneAutoAi.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’avis de l’IA est demandé automatiquement, car les questions rédigées par IA sont activées.'**
+  String get toneAutoAi;
+
   /// No description provided for @tonePeace.
   ///
   /// In fr, this message translates to:

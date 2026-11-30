@@ -25,6 +25,7 @@ void main() {
   // Police manuscrite de l'image à partager : sa licence figure dans « Licences ».
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(['Caveat'], await rootBundle.loadString('assets/fonts/OFL-Caveat.txt'));
+    yield LicenseEntryWithLineBreaks(['Great Vibes'], await rootBundle.loadString('assets/fonts/OFL-GreatVibes.txt'));
   });
   // Version web : la page est servie par le serveur lui-même (même origine).
   final server = kIsWeb ? webBaseUri().origin : quizServer;

@@ -95,6 +95,15 @@ enum VerseImageFont {
     weight: FontWeight.w500,
     height: 1.18,
     sizeFactor: 1.32,
+  ),
+
+  /// Calligraphie à la plume (police Great Vibes, embarquée) : élégante, pour
+  /// les versets courts surtout (le texte est réduit s'il le faut).
+  calligraphy(
+    family: 'GreatVibes',
+    weight: FontWeight.w400,
+    height: 1.22,
+    sizeFactor: 1.38,
   );
 
   const VerseImageFont({
@@ -121,6 +130,15 @@ enum VerseImageFont {
     classic => l.imageFontClassic,
     modern => l.imageFontModern,
     script => l.imageFontScript,
+    calligraphy => l.imageFontCalligraphy,
+  };
+
+  /// Taille du nom de l'écriture sur son bouton (les polices embarquées
+  /// dessinent plus petit).
+  double? get labelSize => switch (this) {
+    script => 18,
+    calligraphy => 20,
+    _ => null,
   };
 
   TextStyle style({required Color color, required double size}) => TextStyle(

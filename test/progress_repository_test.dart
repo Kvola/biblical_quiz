@@ -151,6 +151,11 @@ void main() {
     expect((s.verseImageFormat, s.verseImageFont), ('story', 'script'));
     await settings.setVerseImageFormat(null);
     expect((await settings.raw()).containsKey('verseImageFormat'), isFalse);
+    expect(s.verseImageFollowTone, isFalse, reason: 'suggestion proposée, pas imposée');
+    await settings.setVerseImageFollowTone(true);
+    expect((await settings.watch().first).verseImageFollowTone, isTrue);
+    await settings.setVerseImageFollowTone(false);
+    expect((await settings.raw()).containsKey('verseImageFollowTone'), isFalse);
   });
 
   test('couleurs de l’image : l’ancien « fond clair » devient crème, puis cède au nouveau choix', () async {

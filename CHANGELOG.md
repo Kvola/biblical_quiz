@@ -2,6 +2,13 @@
 
 Le numéro de version (`version:` de `pubspec.yaml`, sous la forme `nom+build`) est repris dans le nom des APK de `dist/`. Le numéro de build augmente à chaque version publiée : Android refuse d'installer une mise à jour dont le numéro est inférieur ou égal à celui de la version installée.
 
+## 1.16.0 (build 22) — 30 novembre 2026
+
+- **Toujours suivre la suggestion** (interrupteur sous la suggestion de couleurs) : chaque passage s'ouvre directement dans les couleurs suggérées pour son ton. Une pastille touchée à la main l'emporte pour ce passage (**Appliquer** rend la suggestion) ; vos couleurs choisies servent quand un passage n'a pas de suggestion. Désactivé par défaut.
+- **Avis de l'IA demandé automatiquement** pour qui a activé les questions rédigées par IA (l'envoi des références au serveur est alors déjà accepté) : une fois par passage, sans message en cas d'échec (la suggestion hors ligne reste, et **Demander à l'IA** permet de réessayer). Un passage déjà classé par le serveur ne coûte rien.
+- **Quatrième écriture : Calligraphie** (police Great Vibes, licence libre, incluse : elle fonctionne hors ligne). Les écritures sont désormais présentées en puces, qui passent à la ligne sur un petit écran.
+- Module serveur 19.0.3.2.1 : une suggestion interrompue (serveur arrêté pendant l'appel) ne compte plus dans le quota du jour après 5 minutes, et une tâche planifiée la classe en échec chaque heure. L'application fonctionne aussi avec 19.0.3.2.0.
+
 ## 1.15.0 (build 21) — 30 novembre 2026
 
 - **Image à partager : trois formats**, Portrait 4:5 (1080 × 1350, comme avant), **Carré** (1080 × 1080) et **Story** (1080 × 1920, pour les statuts WhatsApp et les stories, avec des marges là où ces applications affichent leurs boutons). Le choix est gardé.

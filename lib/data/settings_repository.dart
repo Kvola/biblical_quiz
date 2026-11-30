@@ -21,11 +21,16 @@ class AppSettings {
     this.verseImageFont,
     this.verseImageFollowTone = false,
     this.aiQuestions = false,
+    this.aiToneAuto = true,
   });
 
   /// Questions de compréhension rédigées par IA : l'application interroge alors
   /// le serveur (chapitres choisis + identifiant anonyme). Désactivé par défaut.
   final bool aiQuestions;
+
+  /// Avec [aiQuestions] : l'avis de l'IA sur le ton d'un passage est demandé
+  /// tout seul à l'ouverture de l'image à partager. Activé par défaut.
+  final bool aiToneAuto;
 
   /// Couleurs de l'image à partager (identifiant d'un `VerseImageTheme`) ;
   /// null : couleurs par défaut. Un identifiant inconnu (version future) est
@@ -117,6 +122,7 @@ class AppSettings {
       verseImageFont: m['verseImageFont'],
       verseImageFollowTone: m['verseImageFollowTone'] == '1',
       aiQuestions: m['aiQuestions'] == '1',
+      aiToneAuto: m['aiToneAuto'] != '0',
       themeMode: switch (m['theme']) {
         'light' => 'light',
         'dark' => 'dark',
@@ -159,6 +165,7 @@ class SettingsRepository {
   Future<void> setVerseImageFont(String? id) => _set('verseImageFont', id);
   Future<void> setVerseImageFollowTone(bool v) => _set('verseImageFollowTone', v ? '1' : null);
   Future<void> setAiQuestions(bool v) => _set('aiQuestions', v ? '1' : null);
+  Future<void> setAiToneAuto(bool v) => _set('aiToneAuto', v ? null : '0');
   Future<void> setKeepScreenOn(bool v) => _set('keepScreenOn', v ? null : '0');
   Future<void> setNotesLastBackup(DateTime when) => _set('notesLastBackup', '${when.millisecondsSinceEpoch}');
   Future<void> setNotesReminderDismissed(DateTime when) => _set('notesReminderDismissed', '${when.millisecondsSinceEpoch}');

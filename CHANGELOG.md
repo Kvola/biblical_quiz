@@ -2,6 +2,10 @@
 
 Le numéro de version (`version:` de `pubspec.yaml`, sous la forme `nom+build`) est repris dans le nom des APK de `dist/`. Le numéro de build augmente à chaque version publiée : Android refuse d'installer une mise à jour dont le numéro est inférieur ou égal à celui de la version installée.
 
+## 1.17.0 (build 23) — 30 novembre 2026
+
+- **Réglages → Couleurs d'image suggérées par l'IA** (sous « Questions rédigées par IA », visible quand elles sont activées) : désactivé, l'avis de l'IA sur le ton d'un verset n'est plus demandé tout seul à l'ouverture de l'image à partager ; le bouton **Demander à l'IA** reste disponible. Activé par défaut. Les questions rédigées par IA ne changent pas.
+
 ## 1.16.0 (build 22) — 30 novembre 2026
 
 - **Toujours suivre la suggestion** (interrupteur sous la suggestion de couleurs) : chaque passage s'ouvre directement dans les couleurs suggérées pour son ton. Une pastille touchée à la main l'emporte pour ce passage (**Appliquer** rend la suggestion) ; vos couleurs choisies servent quand un passage n'a pas de suggestion. Désactivé par défaut.

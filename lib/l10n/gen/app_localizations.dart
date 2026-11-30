@@ -881,8 +881,20 @@ abstract class AppLocalizations {
   /// No description provided for @toneAutoAi.
   ///
   /// In fr, this message translates to:
-  /// **'L’avis de l’IA est demandé automatiquement, car les questions rédigées par IA sont activées.'**
+  /// **'L’avis de l’IA est demandé automatiquement, car les questions rédigées par IA sont activées (réglable dans les Réglages).'**
   String get toneAutoAi;
+
+  /// No description provided for @aiToneAutoSetting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couleurs d’image suggérées par l’IA'**
+  String get aiToneAutoSetting;
+
+  /// No description provided for @aiToneAutoHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'À l’ouverture d’une image à partager, demander tout seul l’avis de l’IA sur le ton du passage. Désactivé : seulement sur demande (bouton « Demander à l’IA »).'**
+  String get aiToneAutoHint;
 
   /// No description provided for @tonePeace.
   ///

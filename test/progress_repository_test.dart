@@ -154,6 +154,11 @@ void main() {
     expect(s.verseImageFollowTone, isFalse, reason: 'suggestion proposée, pas imposée');
     await settings.setVerseImageFollowTone(true);
     expect((await settings.watch().first).verseImageFollowTone, isTrue);
+    expect(s.aiToneAuto, isTrue, reason: 'activé par défaut (ne sert qu’avec les questions IA)');
+    await settings.setAiToneAuto(false);
+    expect((await settings.watch().first).aiToneAuto, isFalse);
+    await settings.setAiToneAuto(true);
+    expect((await settings.raw()).containsKey('aiToneAuto'), isFalse);
     await settings.setVerseImageFollowTone(false);
     expect((await settings.raw()).containsKey('verseImageFollowTone'), isFalse);
   });

@@ -623,7 +623,7 @@ void main() {
     expect(ai.asked, ['43:11:35', '43:3:16']);
     expect(find.textContaining('Pas de connexion'), findsNothing);
     expect(find.text('Suggéré pour ce passage (amour) : Aurore'), findsOneWidget);
-    expect(find.text('L’avis de l’IA est demandé automatiquement, car les questions rédigées par IA sont activées.'),
+    expect(find.text('L’avis de l’IA est demandé automatiquement, car les questions rédigées par IA sont activées (réglable dans les Réglages).'),
         findsOneWidget);
     // Retour sur les passages : aucune nouvelle demande.
     await _tapVisible(tester, find.text('Jn 11:35'));
@@ -631,6 +631,45 @@ void main() {
     await _tapVisible(tester, find.text('Jn 3:16'));
     await settle(tester);
     expect(ai.asked, ['43:11:35', '43:3:16']);
+    await teardown(tester, db);
+  });
+
+  testWidgets('réglages : l’avis automatique de l’IA se désactive (questions IA gardées)', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.5;
+    addTearDown(tester.view.reset);
+    final ai = _FakeToneService();
+    final db = await pumpApp(tester, settings: {'onboarded': '1'}, overrides: [aiToneServiceProvider.overrideWithValue(ai)]);
+    await waitFor(tester, find.byTooltip('Réglages'));
+    await tester.tap(find.byTooltip('Réglages'));
+    await settle(tester);
+    final list = find.descendant(of: find.byType(SettingsScreen), matching: find.byType(Scrollable)).first;
+    const questions = ValueKey('setting-ai-questions');
+    const toneAuto = ValueKey('setting-ai-tone-auto');
+    await tester.scrollUntilVisible(find.byKey(questions), 300, scrollable: list);
+    expect(find.byKey(toneAuto), findsNothing, reason: 'sans questions IA, rien n’est envoyé de toute façon');
+    await _tapVisible(tester, find.byKey(questions));
+    await settle(tester);
+    await tester.scrollUntilVisible(find.byKey(toneAuto), 200, scrollable: list);
+    expect(tester.widget<SwitchListTile>(find.byKey(toneAuto)).value, isTrue, reason: 'activé par défaut');
+    await _tapVisible(tester, find.byKey(toneAuto));
+    await settle(tester);
+    final rows = await tester.runAsync(() => db.select(db.settingsEntries).get());
+    final saved = {for (final r in rows!) r.key: r.value};
+    expect((saved['aiQuestions'], saved['aiToneAuto']), ('1', '0'));
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+
+    // Image à partager : plus de demande automatique, le bouton reste.
+    await waitFor(tester, find.text('Lire et répondre'));
+    unawaited(VerseImageScreen.open(tester.element(find.text('Lire et répondre')), [VerseRef.parse('43:3:16')]));
+    await waitFor(tester, find.text('Image du verset'));
+    await settle(tester);
+    expect(ai.asked, isEmpty);
+    expect(find.textContaining('demandé automatiquement'), findsNothing);
+    await _tapVisible(tester, find.byKey(const ValueKey('tone-ask-ai')));
+    await settle(tester);
+    expect(ai.asked, ['43:3:16']);
     await teardown(tester, db);
   });
 

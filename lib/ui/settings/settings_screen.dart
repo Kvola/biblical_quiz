@@ -7,7 +7,7 @@ import '../../providers.dart';
 import '../common.dart';
 
 /// Version affichée dans « À propos » (tenue à jour avec pubspec.yaml ; vérifiée par un test).
-const appVersion = '1.16.0';
+const appVersion = '1.17.0';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -99,6 +99,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               value: s.aiQuestions,
               onChanged: repo.setAiQuestions,
             ),
+            // N'a de sens que si l'envoi au serveur est déjà accepté (questions IA).
+            if (s.aiQuestions)
+              SwitchListTile(
+                key: const ValueKey('setting-ai-tone-auto'),
+                title: Text(l.aiToneAutoSetting),
+                subtitle: Text(l.aiToneAutoHint),
+                value: s.aiToneAuto,
+                onChanged: repo.setAiToneAuto,
+              ),
             SectionTitle(l.aboutTitle),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),

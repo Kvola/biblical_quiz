@@ -186,8 +186,13 @@ S = {
     'toneFollow': ('Toujours suivre la suggestion', 'Always follow the suggestion'),
     'toneFollowHint': ('Chaque passage s’ouvre dans ses couleurs suggérées ; vos couleurs choisies servent quand il n’y a pas de suggestion.',
                        'Each passage opens in its suggested colours; your chosen colours are used when there is no suggestion.'),
-    'toneAutoAi': ('L’avis de l’IA est demandé automatiquement, car les questions rédigées par IA sont activées.',
-                   'AI is asked automatically, because AI-written questions are turned on.'),
+    'toneAutoAi': ('L’avis de l’IA est demandé automatiquement, car les questions rédigées par IA sont activées (réglable dans les Réglages).',
+                   'AI is asked automatically, because AI-written questions are turned on (can be changed in Settings).'),
+    'aiToneAutoSetting': ('Couleurs d’image suggérées par l’IA', 'AI-suggested image colours'),
+    'aiToneAutoHint': ('À l’ouverture d’une image à partager, demander tout seul l’avis de l’IA sur le ton du passage. '
+                       'Désactivé : seulement sur demande (bouton « Demander à l’IA »).',
+                       'When opening a verse image, ask AI about the passage’s tone automatically. '
+                       'Off: only when you tap “Ask AI”.'),
     'tonePeace': ('paix', 'peace'),
     'toneLove': ('amour', 'love'),
     'toneHope': ('espérance', 'hope'),

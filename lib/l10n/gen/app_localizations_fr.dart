@@ -474,7 +474,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get toneAutoAi =>
-      'L’avis de l’IA est demandé automatiquement, car les questions rédigées par IA sont activées.';
+      'L’avis de l’IA est demandé automatiquement, car les questions rédigées par IA sont activées (réglable dans les Réglages).';
+
+  @override
+  String get aiToneAutoSetting => 'Couleurs d’image suggérées par l’IA';
+
+  @override
+  String get aiToneAutoHint =>
+      'À l’ouverture d’une image à partager, demander tout seul l’avis de l’IA sur le ton du passage. Désactivé : seulement sur demande (bouton « Demander à l’IA »).';
 
   @override
   String get tonePeace => 'paix';

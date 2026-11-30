@@ -468,7 +468,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get toneAutoAi =>
-      'AI is asked automatically, because AI-written questions are turned on.';
+      'AI is asked automatically, because AI-written questions are turned on (can be changed in Settings).';
+
+  @override
+  String get aiToneAutoSetting => 'AI-suggested image colours';
+
+  @override
+  String get aiToneAutoHint =>
+      'When opening a verse image, ask AI about the passage’s tone automatically. Off: only when you tap “Ask AI”.';
 
   @override
   String get tonePeace => 'peace';

@@ -347,7 +347,7 @@ class _VerseImageScreenState extends ConsumerState<VerseImageScreen> {
     // Choix retenus d'une fois sur l'autre.
     final saved = VerseImageTheme.byId(settings?.verseImageTheme);
     final follow = settings?.verseImageFollowTone ?? false;
-    final autoAi = settings?.aiQuestions ?? false;
+    final autoAi = (settings?.aiQuestions ?? false) && (settings?.aiToneAuto ?? true);
     final format = VerseImageFormat.byId(settings?.verseImageFormat);
     final font = VerseImageFont.byId(settings?.verseImageFont);
     final verseRef = widget.refs[_selected.clamp(0, widget.refs.length - 1)];

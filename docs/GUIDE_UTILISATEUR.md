@@ -306,7 +306,7 @@ Sous la zone de saisie, des boutons permettent de chercher dans **Toute la Bible
    - **Mettre de côté** : le verset est gardé dans vos **Versets mis de côté** ;
    - **Copier** : le verset et sa référence sont copiés, prêts à coller dans un message ;
    - **Partager** : le verset part directement dans l'application de votre choix, par exemple WhatsApp ;
-   - **Image à partager** : le verset sur une belle image, à envoyer dans un groupe WhatsApp ou à publier. Choisissez **Fond sombre** (bleu nuit, texte crème) ou **Fond clair** (crème, texte bleu nuit) : votre choix est gardé pour la fois suivante. Touchez **Partager l'image** ;
+   - **Image à partager** : le verset sur une belle image, à envoyer dans un groupe WhatsApp ou à publier. Sous **Couleurs de l'image**, touchez une pastille pour choisir parmi 8 thèmes chaleureux : **Bleu nuit**, **Crème**, **Miel**, **Aurore**, **Coucher de soleil**, **Terre cuite**, **Bordeaux** ou **Cacao**. L'aperçu change aussitôt, et votre choix est gardé pour la fois suivante. Touchez **Partager l'image** ;
    - **Ajouter à une note** : voir l'exemple 11.
 3. Pour retrouver vos versets, ouvrez l'onglet **Progrès**, rubrique **Versets mis de côté**. Touchez un verset pour l'ouvrir dans son chapitre, ou l'icône d'image pour en faire une **image à partager**.
 

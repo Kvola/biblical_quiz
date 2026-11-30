@@ -407,10 +407,31 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shareImageAction => 'Partager l’image';
 
   @override
-  String get imageDark => 'Fond sombre';
+  String get imageColors => 'Couleurs de l’image';
 
   @override
-  String get imageLight => 'Fond clair';
+  String get imageThemeNavy => 'Bleu nuit';
+
+  @override
+  String get imageThemeCream => 'Crème';
+
+  @override
+  String get imageThemeHoney => 'Miel';
+
+  @override
+  String get imageThemeDawn => 'Aurore';
+
+  @override
+  String get imageThemeSunset => 'Coucher de soleil';
+
+  @override
+  String get imageThemeTerracotta => 'Terre cuite';
+
+  @override
+  String get imageThemeBurgundy => 'Bordeaux';
+
+  @override
+  String get imageThemeCacao => 'Cacao';
 
   @override
   String get shareImageFailed => 'L’image n’a pas pu être créée.';

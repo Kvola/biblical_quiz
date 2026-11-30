@@ -138,9 +138,24 @@ void main() {
     expect((s.keepScreenOn, s.notesLastBackup, s.notesReminderDismissed), (false, 1000, 2000));
     await settings.setKeepScreenOn(true);
     expect((await settings.watch().first).keepScreenOn, isTrue);
-    expect((await settings.watch().first).verseImageLight, isFalse, reason: 'fond sombre par défaut');
-    await settings.setVerseImageLight(true);
-    expect((await settings.watch().first).verseImageLight, isTrue);
+    expect((await settings.watch().first).verseImageTheme, isNull, reason: 'couleurs par défaut');
+    await settings.setVerseImageTheme('sunset');
+    expect((await settings.watch().first).verseImageTheme, 'sunset');
+    await settings.setVerseImageTheme(null);
+    expect((await settings.watch().first).verseImageTheme, isNull);
+    expect((await settings.raw()).containsKey('verseImageTheme'), isFalse);
+  });
+
+  test('couleurs de l’image : l’ancien « fond clair » devient crème, puis cède au nouveau choix', () async {
+    await db.into(db.settingsEntries).insert(SettingsEntriesCompanion.insert(key: 'verseImageLight', value: '1'));
+    final settings = SettingsRepository(db);
+    expect((await settings.watch().first).verseImageTheme, 'cream');
+    await settings.setVerseImageTheme('honey');
+    expect((await settings.watch().first).verseImageTheme, 'honey');
+    expect((await settings.raw()).containsKey('verseImageLight'), isFalse, reason: 'ancien réglage effacé');
+    expect(AppSettings.fromMap({'verseImageTheme': 'cacao', 'verseImageLight': '1'}).verseImageTheme, 'cacao');
+    expect(AppSettings.fromMap({'verseImageTheme': '  '}).verseImageTheme, isNull);
+    expect(AppSettings.fromMap({'verseImageLight': '0'}).verseImageTheme, isNull);
   });
 
   test('recherches récentes : en tête, sans doublon, bornées, effaçables', () async {

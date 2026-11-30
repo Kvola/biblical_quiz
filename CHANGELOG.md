@@ -2,6 +2,13 @@
 
 Le numéro de version (`version:` de `pubspec.yaml`, sous la forme `nom+build`) est repris dans le nom des APK de `dist/`. Le numéro de build augmente à chaque version publiée : Android refuse d'installer une mise à jour dont le numéro est inférieur ou égal à celui de la version installée.
 
+## 1.14.0 (build 20) — 30 novembre 2026
+
+- **Image à partager : 8 thèmes de couleurs** au lieu de « fond sombre / fond clair » : Bleu nuit (par défaut), Crème, Miel, Aurore, Coucher de soleil, Terre cuite, Bordeaux et Cacao. On choisit d'une touche sur une pastille ; l'aperçu change aussitôt et le choix est gardé pour la fois suivante.
+- Chaque thème garde un texte bien lisible (contraste d'au moins 4,5:1 sur tout le dégradé, vérifié par les tests).
+- Qui avait choisi « Fond clair » retrouve automatiquement le thème Crème.
+- Les guillemets « » du verset sont collés au texte par des espaces insécables : le » final ne se retrouve plus seul sur la dernière ligne.
+
 ## 1.13.2 (build 19) — 24 novembre 2026
 
 - Deux questions dont la bonne réponse se devinait encore à sa longueur (`wisdom-fear-5`, `story-new-creation-4`) : propositions rééquilibrées, en français et en anglais.

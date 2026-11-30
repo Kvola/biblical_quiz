@@ -1,3 +1,4 @@
+import 'package:biblical_quiz/ui/share/verse_image_themes.dart';
 import 'package:biblical_quiz/app.dart';
 import 'package:biblical_quiz/core/verse_ref.dart';
 import 'package:biblical_quiz/data/notes_repository.dart';
@@ -426,11 +427,12 @@ void main() {
     await teardown(tester, db);
   });
 
-  testWidgets('versets mis de côté : image à partager, style clair retenu', (tester) async {
+  testWidgets('versets mis de côté : image à partager, couleurs choisies et retenues', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
-    final db = await pumpApp(tester, settings: {'onboarded': '1'});
+    // Ancien réglage « fond clair » (1.13) : la carte s'ouvre en crème.
+    final db = await pumpApp(tester, settings: {'onboarded': '1', 'verseImageLight': '1'});
     await tester.runAsync(() => db.into(db.favorites).insert(FavoritesCompanion.insert(ref: '43:11:35', createdAt: 1)));
     await waitFor(tester, find.text('Lire et répondre'));
     await tester.tap(find.text('Progrès'));
@@ -443,14 +445,18 @@ void main() {
     await tester.scrollUntilVisible(image, 300, scrollable: main.first);
     await tester.tap(image);
     await waitFor(tester, find.text('Image du verset'));
-    expect(find.text('« Jésus pleura. »'), findsOneWidget);
-    await tester.tap(find.text('Fond clair'));
+    expect(find.text('«\u00A0Jésus pleura.\u00A0»'), findsOneWidget);
+    expect(tester.widget<Text>(find.text('«\u00A0Jésus pleura.\u00A0»')).style?.color, VerseImageTheme.cream.ink);
+    expect(find.text('Couleurs de l’image · Crème'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('image-theme-sunset')));
+    await tester.tap(find.byKey(const ValueKey('image-theme-sunset')));
     await settle(tester);
-    final style = await tester.runAsync(
-      () => (db.select(db.settingsEntries)..where((t) => t.key.equals('verseImageLight'))).getSingleOrNull(),
-    );
-    expect(style?.value, '1');
-    expect(tester.widget<Text>(find.text('« Jésus pleura. »')).style?.color, const Color(0xFF1E3A5F));
+    final rows = await tester.runAsync(() => db.select(db.settingsEntries).get());
+    final saved = {for (final r in rows!) r.key: r.value};
+    expect(saved['verseImageTheme'], 'sunset');
+    expect(saved.containsKey('verseImageLight'), isFalse);
+    expect(find.text('Couleurs de l’image · Coucher de soleil'), findsOneWidget);
+    expect(tester.widget<Text>(find.text('«\u00A0Jésus pleura.\u00A0»')).style?.color, VerseImageTheme.sunset.ink);
     await teardown(tester, db);
   });
 

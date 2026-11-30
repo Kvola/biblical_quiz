@@ -401,10 +401,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareImageAction => 'Share the image';
 
   @override
-  String get imageDark => 'Dark';
+  String get imageColors => 'Image colours';
 
   @override
-  String get imageLight => 'Light';
+  String get imageThemeNavy => 'Midnight blue';
+
+  @override
+  String get imageThemeCream => 'Cream';
+
+  @override
+  String get imageThemeHoney => 'Honey';
+
+  @override
+  String get imageThemeDawn => 'Dawn';
+
+  @override
+  String get imageThemeSunset => 'Sunset';
+
+  @override
+  String get imageThemeTerracotta => 'Terracotta';
+
+  @override
+  String get imageThemeBurgundy => 'Burgundy';
+
+  @override
+  String get imageThemeCacao => 'Cocoa';
 
   @override
   String get shareImageFailed => 'The image could not be created.';

@@ -752,17 +752,59 @@ abstract class AppLocalizations {
   /// **'Partager l’image'**
   String get shareImageAction;
 
-  /// No description provided for @imageDark.
+  /// No description provided for @imageColors.
   ///
   /// In fr, this message translates to:
-  /// **'Fond sombre'**
-  String get imageDark;
+  /// **'Couleurs de l’image'**
+  String get imageColors;
 
-  /// No description provided for @imageLight.
+  /// No description provided for @imageThemeNavy.
   ///
   /// In fr, this message translates to:
-  /// **'Fond clair'**
-  String get imageLight;
+  /// **'Bleu nuit'**
+  String get imageThemeNavy;
+
+  /// No description provided for @imageThemeCream.
+  ///
+  /// In fr, this message translates to:
+  /// **'Crème'**
+  String get imageThemeCream;
+
+  /// No description provided for @imageThemeHoney.
+  ///
+  /// In fr, this message translates to:
+  /// **'Miel'**
+  String get imageThemeHoney;
+
+  /// No description provided for @imageThemeDawn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aurore'**
+  String get imageThemeDawn;
+
+  /// No description provided for @imageThemeSunset.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coucher de soleil'**
+  String get imageThemeSunset;
+
+  /// No description provided for @imageThemeTerracotta.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terre cuite'**
+  String get imageThemeTerracotta;
+
+  /// No description provided for @imageThemeBurgundy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bordeaux'**
+  String get imageThemeBurgundy;
+
+  /// No description provided for @imageThemeCacao.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cacao'**
+  String get imageThemeCacao;
 
   /// No description provided for @shareImageFailed.
   ///

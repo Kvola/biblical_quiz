@@ -16,7 +16,7 @@ class AppSettings {
     this.keepScreenOn = true,
     this.notesLastBackup,
     this.notesReminderDismissed,
-    this.verseImageLight = false,
+    this.verseImageTheme,
     this.aiQuestions = false,
   });
 
@@ -24,8 +24,17 @@ class AppSettings {
   /// le serveur (chapitres choisis + identifiant anonyme). Désactivé par défaut.
   final bool aiQuestions;
 
-  /// Image à partager : fond clair (crème, texte bleu) au lieu du fond bleu nuit.
-  final bool verseImageLight;
+  /// Couleurs de l'image à partager (identifiant d'un `VerseImageTheme`) ;
+  /// null : couleurs par défaut. Un identifiant inconnu (version future) est
+  /// ignoré à l'affichage.
+  final String? verseImageTheme;
+
+  /// Ancien réglage (jusqu'à 1.13) : `verseImageLight` = « 1 » → crème.
+  static String? _imageTheme(Map<String, String> m) {
+    final id = m['verseImageTheme']?.trim();
+    if (id != null && id.isNotEmpty) return id;
+    return m['verseImageLight'] == '1' ? 'cream' : null;
+  }
 
   /// Garder l'écran allumé tant qu'une note de prédication est ouverte.
   final bool keepScreenOn;
@@ -90,7 +99,7 @@ class AppSettings {
       keepScreenOn: m['keepScreenOn'] != '0',
       notesLastBackup: int.tryParse(m['notesLastBackup'] ?? ''),
       notesReminderDismissed: int.tryParse(m['notesReminderDismissed'] ?? ''),
-      verseImageLight: m['verseImageLight'] == '1',
+      verseImageTheme: _imageTheme(m),
       aiQuestions: m['aiQuestions'] == '1',
       themeMode: switch (m['theme']) {
         'light' => 'light',
@@ -124,7 +133,11 @@ class SettingsRepository {
   Future<void> setLastPath(String id) => _set('lastPathId', id);
   Future<void> setOnboarded() => _set('onboarded', '1');
   Future<void> setThemeMode(String mode) => _set('theme', mode == 'system' ? null : mode);
-  Future<void> setVerseImageLight(bool v) => _set('verseImageLight', v ? '1' : null);
+  /// [id] null : couleurs par défaut. Efface aussi l'ancien réglage clair/sombre.
+  Future<void> setVerseImageTheme(String? id) => db.transaction(() async {
+    await _set('verseImageTheme', id == null || id.trim().isEmpty ? null : id.trim());
+    await _set('verseImageLight', null);
+  });
   Future<void> setAiQuestions(bool v) => _set('aiQuestions', v ? '1' : null);
   Future<void> setKeepScreenOn(bool v) => _set('keepScreenOn', v ? null : '0');
   Future<void> setNotesLastBackup(DateTime when) => _set('notesLastBackup', '${when.millisecondsSinceEpoch}');

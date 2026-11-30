@@ -11,6 +11,9 @@ import '../../core/file_save.dart';
 import '../../core/verse_ref.dart';
 import '../../providers.dart';
 import '../common.dart';
+import 'verse_image_themes.dart';
+
+export 'verse_image_themes.dart';
 
 /// Texte d'un passage pour l'image : versets à la suite, coupé proprement
 /// (« … ») au-delà de [maxChars]. Renvoie aussi s'il a fallu couper.
@@ -55,20 +58,13 @@ class VerseCard extends StatelessWidget {
     required this.text,
     required this.reference,
     this.title,
-    this.light = false,
+    this.theme = VerseImageTheme.fallback,
   });
 
   static const width = 360.0, height = 450.0;
-  static const _navy = Color(0xFF1E3A5F), _navyDark = Color(0xFF142A47);
-  static const _gold = Color(0xFFD4A72C),
-      _cream = Color(0xFFFBF6EC),
-      _creamDark = Color(0xFFF1E6CF);
 
-  /// Or plus soutenu sur fond clair (contraste suffisant pour un texte).
-  static const _goldOnLight = Color(0xFF755A0C);
-
-  /// Fond crème et texte bleu nuit au lieu du fond bleu nuit.
-  final bool light;
+  /// Couleurs de la carte.
+  final VerseImageTheme theme;
 
   final String text;
 
@@ -81,11 +77,8 @@ class VerseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = verseImageFontSize(text.length);
-    final background = light
-        ? const [_cream, _creamDark]
-        : const [_navy, _navyDark];
-    final ink = light ? _navy : _cream;
-    final accent = light ? _goldOnLight : _gold;
+    final ink = theme.ink;
+    final accent = theme.accent;
     return SizedBox(
       width: width,
       height: height,
@@ -94,7 +87,7 @@ class VerseCard extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: background,
+            colors: theme.background,
           ),
         ),
         child: Padding(
@@ -116,13 +109,14 @@ class VerseCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
               ],
-              Container(width: 44, height: 3, color: _gold),
+              Container(width: 44, height: 3, color: theme.rule),
               const SizedBox(height: 18),
               Expanded(
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    context.lang == 'fr' ? '« $text »' : '“$text”',
+                    // Espaces insécables : « et » ne restent jamais seuls en bout de ligne.
+                    context.lang == 'fr' ? '«\u00A0$text\u00A0»' : '“$text”',
                     maxLines: 14,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -158,7 +152,7 @@ class VerseCard extends StatelessWidget {
                   Text(
                     context.l10n.appTitle,
                     style: TextStyle(
-                      color: ink.withValues(alpha: 0.75),
+                      color: theme.footer,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
@@ -229,8 +223,8 @@ class _VerseImageScreenState extends ConsumerState<VerseImageScreen> {
     final filename =
         'verset-${label.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-')}.png';
     // Style retenu d'une fois sur l'autre.
-    final light = ref.watch(
-      settingsProvider.select((s) => s.value?.verseImageLight ?? false),
+    final theme = VerseImageTheme.byId(
+      ref.watch(settingsProvider.select((s) => s.value?.verseImageTheme)),
     );
     return Scaffold(
       appBar: AppBar(title: Text(l.shareImageTitle)),
@@ -256,26 +250,13 @@ class _VerseImageScreenState extends ConsumerState<VerseImageScreen> {
                     ),
                     const SizedBox(height: 12),
                   ],
-                  Center(
-                    child: SegmentedButton<bool>(
-                      key: const ValueKey('image-style'),
-                      segments: [
-                        ButtonSegment(
-                          value: false,
-                          icon: const Icon(Icons.dark_mode_outlined),
-                          label: Text(l.imageDark),
+                  VerseThemePicker(
+                    selected: theme,
+                    onSelected: (t) => ref
+                        .read(settingsRepoProvider)
+                        .setVerseImageTheme(
+                          t == VerseImageTheme.fallback ? null : t.id,
                         ),
-                        ButtonSegment(
-                          value: true,
-                          icon: const Icon(Icons.light_mode_outlined),
-                          label: Text(l.imageLight),
-                        ),
-                      ],
-                      selected: {light},
-                      onSelectionChanged: (v) => ref
-                          .read(settingsRepoProvider)
-                          .setVerseImageLight(v.first),
-                    ),
                   ),
                   const SizedBox(height: 12),
                   Center(
@@ -302,7 +283,7 @@ class _VerseImageScreenState extends ConsumerState<VerseImageScreen> {
                                 text: text,
                                 reference: '$label · ${t.shortName}',
                                 title: widget.title,
-                                light: light,
+                                theme: theme,
                               ),
                             ),
                           ),
@@ -333,6 +314,121 @@ class _VerseImageScreenState extends ConsumerState<VerseImageScreen> {
                   ),
                 ],
               ),
+      ),
+    );
+  }
+}
+
+/// Pastilles de couleur pour choisir le thème de l'image, avec son nom.
+class VerseThemePicker extends StatelessWidget {
+  const VerseThemePicker({
+    super.key,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final VerseImageTheme selected;
+  final ValueChanged<VerseImageTheme> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      children: [
+        Text(
+          '${l.imageColors} · ${selected.label(l)}',
+          style: Theme.of(context).textTheme.labelLarge,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          alignment: WrapAlignment.center,
+          // Pastilles jointives (zones tactiles de 48) : 8 tiennent sur une
+          // ligne dès 384 points de large ; au-delà, passage à la ligne.
+          runSpacing: 4,
+          children: [
+            for (final t in VerseImageTheme.all)
+              _Swatch(
+                key: ValueKey('image-theme-${t.id}'),
+                theme: t,
+                label: t.label(l),
+                selected: t.id == selected.id,
+                ring: scheme.primary,
+                onTap: () => onSelected(t),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _Swatch extends StatelessWidget {
+  const _Swatch({
+    super.key,
+    required this.theme,
+    required this.label,
+    required this.selected,
+    required this.ring,
+    required this.onTap,
+  });
+
+  final VerseImageTheme theme;
+  final String label;
+  final bool selected;
+  final Color ring;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: label,
+        child: InkResponse(
+          onTap: onTap,
+          radius: 26,
+          // Zone tactile de 48 × 48 (recommandation Android).
+          child: SizedBox.square(
+            dimension: 48,
+            child: Center(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                width: 40,
+                height: 40,
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: selected
+                        ? ring
+                        : Colors.black.withValues(alpha: 0.12),
+                    width: selected ? 2.5 : 1,
+                  ),
+                ),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: theme.background,
+                    ),
+                  ),
+                  child: Center(
+                    child: selected
+                        ? Icon(Icons.check, size: 18, color: theme.ink)
+                        : Container(width: 12, height: 3, color: theme.accent),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

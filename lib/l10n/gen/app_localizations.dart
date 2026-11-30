@@ -806,6 +806,186 @@ abstract class AppLocalizations {
   /// **'Cacao'**
   String get imageThemeCacao;
 
+  /// No description provided for @imageFormat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Format'**
+  String get imageFormat;
+
+  /// No description provided for @imageFormatPortrait.
+  ///
+  /// In fr, this message translates to:
+  /// **'Portrait'**
+  String get imageFormatPortrait;
+
+  /// No description provided for @imageFormatSquare.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carré'**
+  String get imageFormatSquare;
+
+  /// No description provided for @imageFormatStory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Story'**
+  String get imageFormatStory;
+
+  /// No description provided for @imageFormatHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'{width} × {height} pixels'**
+  String imageFormatHint(String width, String height);
+
+  /// No description provided for @imageFont.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écriture'**
+  String get imageFont;
+
+  /// No description provided for @imageFontClassic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Classique'**
+  String get imageFontClassic;
+
+  /// No description provided for @imageFontModern.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moderne'**
+  String get imageFontModern;
+
+  /// No description provided for @imageFontScript.
+  ///
+  /// In fr, this message translates to:
+  /// **'Manuscrite'**
+  String get imageFontScript;
+
+  /// No description provided for @tonePeace.
+  ///
+  /// In fr, this message translates to:
+  /// **'paix'**
+  String get tonePeace;
+
+  /// No description provided for @toneLove.
+  ///
+  /// In fr, this message translates to:
+  /// **'amour'**
+  String get toneLove;
+
+  /// No description provided for @toneHope.
+  ///
+  /// In fr, this message translates to:
+  /// **'espérance'**
+  String get toneHope;
+
+  /// No description provided for @toneJoy.
+  ///
+  /// In fr, this message translates to:
+  /// **'joie'**
+  String get toneJoy;
+
+  /// No description provided for @toneMajesty.
+  ///
+  /// In fr, this message translates to:
+  /// **'majesté'**
+  String get toneMajesty;
+
+  /// No description provided for @toneStrength.
+  ///
+  /// In fr, this message translates to:
+  /// **'force'**
+  String get toneStrength;
+
+  /// No description provided for @toneWarning.
+  ///
+  /// In fr, this message translates to:
+  /// **'avertissement'**
+  String get toneWarning;
+
+  /// No description provided for @toneWisdom.
+  ///
+  /// In fr, this message translates to:
+  /// **'sagesse'**
+  String get toneWisdom;
+
+  /// No description provided for @toneLament.
+  ///
+  /// In fr, this message translates to:
+  /// **'épreuve'**
+  String get toneLament;
+
+  /// No description provided for @toneZeal.
+  ///
+  /// In fr, this message translates to:
+  /// **'zèle'**
+  String get toneZeal;
+
+  /// No description provided for @toneSuggestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suggéré pour ce passage ({tone}) : {theme}'**
+  String toneSuggestion(String tone, String theme);
+
+  /// No description provided for @toneSuggestionAi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suggéré par l’IA ({tone}) : {theme}'**
+  String toneSuggestionAi(String tone, String theme);
+
+  /// No description provided for @toneNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de suggestion pour ce passage : choisissez librement.'**
+  String get toneNone;
+
+  /// No description provided for @toneApply.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appliquer'**
+  String get toneApply;
+
+  /// No description provided for @toneApplied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appliqué'**
+  String get toneApplied;
+
+  /// No description provided for @toneAskAi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demander à l’IA'**
+  String get toneAskAi;
+
+  /// No description provided for @toneAskAiPrivacy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoie au serveur la référence du passage et un identifiant anonyme.'**
+  String get toneAskAiPrivacy;
+
+  /// No description provided for @toneAiLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Encore 0 suggestion IA aujourd’hui.} =1{Encore 1 suggestion IA aujourd’hui.} other{Encore {count} suggestions IA aujourd’hui.}}'**
+  String toneAiLeft(int count);
+
+  /// No description provided for @toneAiQuota.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suggestions IA du jour épuisées. La suggestion hors ligne reste là ; revenez demain.'**
+  String get toneAiQuota;
+
+  /// No description provided for @toneAiUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'La suggestion par l’IA n’est pas disponible pour le moment.'**
+  String get toneAiUnavailable;
+
+  /// No description provided for @toneAiOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de connexion : la suggestion hors ligne reste disponible.'**
+  String get toneAiOffline;
+
   /// No description provided for @shareImageFailed.
   ///
   /// In fr, this message translates to:

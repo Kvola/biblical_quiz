@@ -17,6 +17,8 @@ class AppSettings {
     this.notesLastBackup,
     this.notesReminderDismissed,
     this.verseImageTheme,
+    this.verseImageFormat,
+    this.verseImageFont,
     this.aiQuestions = false,
   });
 
@@ -28,6 +30,12 @@ class AppSettings {
   /// null : couleurs par défaut. Un identifiant inconnu (version future) est
   /// ignoré à l'affichage.
   final String? verseImageTheme;
+
+  /// Format de l'image à partager (`VerseImageFormat`) ; null : portrait 4:5.
+  final String? verseImageFormat;
+
+  /// Écriture du verset sur l'image (`VerseImageFont`) ; null : classique.
+  final String? verseImageFont;
 
   /// Ancien réglage (jusqu'à 1.13) : `verseImageLight` = « 1 » → crème.
   static String? _imageTheme(Map<String, String> m) {
@@ -100,6 +108,8 @@ class AppSettings {
       notesLastBackup: int.tryParse(m['notesLastBackup'] ?? ''),
       notesReminderDismissed: int.tryParse(m['notesReminderDismissed'] ?? ''),
       verseImageTheme: _imageTheme(m),
+      verseImageFormat: m['verseImageFormat'],
+      verseImageFont: m['verseImageFont'],
       aiQuestions: m['aiQuestions'] == '1',
       themeMode: switch (m['theme']) {
         'light' => 'light',
@@ -138,6 +148,9 @@ class SettingsRepository {
     await _set('verseImageTheme', id == null || id.trim().isEmpty ? null : id.trim());
     await _set('verseImageLight', null);
   });
+  /// [id] null : valeur par défaut (la clé est effacée).
+  Future<void> setVerseImageFormat(String? id) => _set('verseImageFormat', id);
+  Future<void> setVerseImageFont(String? id) => _set('verseImageFont', id);
   Future<void> setAiQuestions(bool v) => _set('aiQuestions', v ? '1' : null);
   Future<void> setKeepScreenOn(bool v) => _set('keepScreenOn', v ? null : '0');
   Future<void> setNotesLastBackup(DateTime when) => _set('notesLastBackup', '${when.millisecondsSinceEpoch}');

@@ -218,6 +218,73 @@
   "imageThemeTerracotta": "Terre cuite",
   "imageThemeBurgundy": "Bordeaux",
   "imageThemeCacao": "Cacao",
+  "imageFormat": "Format",
+  "imageFormatPortrait": "Portrait",
+  "imageFormatSquare": "Carré",
+  "imageFormatStory": "Story",
+  "imageFormatHint": "{width} × {height} pixels",
+  "@imageFormatHint": {
+    "placeholders": {
+      "width": {
+        "type": "String"
+      },
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "imageFont": "Écriture",
+  "imageFontClassic": "Classique",
+  "imageFontModern": "Moderne",
+  "imageFontScript": "Manuscrite",
+  "tonePeace": "paix",
+  "toneLove": "amour",
+  "toneHope": "espérance",
+  "toneJoy": "joie",
+  "toneMajesty": "majesté",
+  "toneStrength": "force",
+  "toneWarning": "avertissement",
+  "toneWisdom": "sagesse",
+  "toneLament": "épreuve",
+  "toneZeal": "zèle",
+  "toneSuggestion": "Suggéré pour ce passage ({tone}) : {theme}",
+  "@toneSuggestion": {
+    "placeholders": {
+      "tone": {
+        "type": "String"
+      },
+      "theme": {
+        "type": "String"
+      }
+    }
+  },
+  "toneSuggestionAi": "Suggéré par l’IA ({tone}) : {theme}",
+  "@toneSuggestionAi": {
+    "placeholders": {
+      "tone": {
+        "type": "String"
+      },
+      "theme": {
+        "type": "String"
+      }
+    }
+  },
+  "toneNone": "Pas de suggestion pour ce passage : choisissez librement.",
+  "toneApply": "Appliquer",
+  "toneApplied": "Appliqué",
+  "toneAskAi": "Demander à l’IA",
+  "toneAskAiPrivacy": "Envoie au serveur la référence du passage et un identifiant anonyme.",
+  "toneAiLeft": "{count, plural, =0{Encore 0 suggestion IA aujourd’hui.} =1{Encore 1 suggestion IA aujourd’hui.} other{Encore {count} suggestions IA aujourd’hui.}}",
+  "@toneAiLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toneAiQuota": "Suggestions IA du jour épuisées. La suggestion hors ligne reste là ; revenez demain.",
+  "toneAiUnavailable": "La suggestion par l’IA n’est pas disponible pour le moment.",
+  "toneAiOffline": "Pas de connexion : la suggestion hors ligne reste disponible.",
   "shareImageFailed": "L’image n’a pas pu être créée.",
   "shareImageLong": "Passage long : seul le début figure sur l’image.",
   "backupReminderNever": "Vos notes ne sont pas encore sauvegardées. Une sauvegarde permet de les retrouver si vous changez de téléphone.",

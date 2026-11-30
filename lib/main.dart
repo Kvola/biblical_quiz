@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
@@ -21,6 +22,10 @@ const _appSlug = 'quiz-biblique';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // Police manuscrite de l'image à partager : sa licence figure dans « Licences ».
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(['Caveat'], await rootBundle.loadString('assets/fonts/OFL-Caveat.txt'));
+  });
   // Version web : la page est servie par le serveur lui-même (même origine).
   final server = kIsWeb ? webBaseUri().origin : quizServer;
   // Lien de projection (`?watch=CODE`) : l'écran de projection d'emblée, sans l'accueil.

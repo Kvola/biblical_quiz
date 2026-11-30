@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../domain/verse_tone.dart';
 import '../../l10n/gen/app_localizations.dart';
 
 /// Couleurs d'une image de verset à partager.
@@ -122,6 +123,21 @@ class VerseImageTheme {
   static VerseImageTheme byId(String? id) =>
       all.firstWhere((t) => t.id == id, orElse: () => fallback);
 
+  /// Thème suggéré pour un ton : clair et doux pour la paix ou l'amour,
+  /// vif pour la joie, profond pour l'avertissement ou l'épreuve.
+  static VerseImageTheme forTone(VerseTone tone) => switch (tone) {
+    VerseTone.peace => cream,
+    VerseTone.love => dawn,
+    VerseTone.hope => honey,
+    VerseTone.joy => sunset,
+    VerseTone.zeal => sunset,
+    VerseTone.majesty => navy,
+    VerseTone.strength => terracotta,
+    VerseTone.warning => burgundy,
+    VerseTone.lament => cacao,
+    VerseTone.wisdom => cacao,
+  };
+
   String label(AppLocalizations l) => switch (id) {
     'cream' => l.imageThemeCream,
     'honey' => l.imageThemeHoney,
@@ -133,3 +149,16 @@ class VerseImageTheme {
     _ => l.imageThemeNavy,
   };
 }
+
+String verseToneLabel(VerseTone tone, AppLocalizations l) => switch (tone) {
+  VerseTone.peace => l.tonePeace,
+  VerseTone.love => l.toneLove,
+  VerseTone.hope => l.toneHope,
+  VerseTone.joy => l.toneJoy,
+  VerseTone.majesty => l.toneMajesty,
+  VerseTone.strength => l.toneStrength,
+  VerseTone.warning => l.toneWarning,
+  VerseTone.wisdom => l.toneWisdom,
+  VerseTone.lament => l.toneLament,
+  VerseTone.zeal => l.toneZeal,
+};

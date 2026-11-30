@@ -218,6 +218,73 @@
   "imageThemeTerracotta": "Terracotta",
   "imageThemeBurgundy": "Burgundy",
   "imageThemeCacao": "Cocoa",
+  "imageFormat": "Format",
+  "imageFormatPortrait": "Portrait",
+  "imageFormatSquare": "Square",
+  "imageFormatStory": "Story",
+  "imageFormatHint": "{width} × {height} pixels",
+  "@imageFormatHint": {
+    "placeholders": {
+      "width": {
+        "type": "String"
+      },
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "imageFont": "Lettering",
+  "imageFontClassic": "Classic",
+  "imageFontModern": "Modern",
+  "imageFontScript": "Handwritten",
+  "tonePeace": "peace",
+  "toneLove": "love",
+  "toneHope": "hope",
+  "toneJoy": "joy",
+  "toneMajesty": "majesty",
+  "toneStrength": "strength",
+  "toneWarning": "warning",
+  "toneWisdom": "wisdom",
+  "toneLament": "trial",
+  "toneZeal": "zeal",
+  "toneSuggestion": "Suggested for this passage ({tone}): {theme}",
+  "@toneSuggestion": {
+    "placeholders": {
+      "tone": {
+        "type": "String"
+      },
+      "theme": {
+        "type": "String"
+      }
+    }
+  },
+  "toneSuggestionAi": "Suggested by AI ({tone}): {theme}",
+  "@toneSuggestionAi": {
+    "placeholders": {
+      "tone": {
+        "type": "String"
+      },
+      "theme": {
+        "type": "String"
+      }
+    }
+  },
+  "toneNone": "No suggestion for this passage: choose freely.",
+  "toneApply": "Apply",
+  "toneApplied": "Applied",
+  "toneAskAi": "Ask AI",
+  "toneAskAiPrivacy": "Sends the passage reference and an anonymous identifier to the server.",
+  "toneAiLeft": "{count, plural, =1{1 more AI suggestion today.} other{{count} more AI suggestions today.}}",
+  "@toneAiLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toneAiQuota": "No AI suggestions left today. The offline suggestion stays; come back tomorrow.",
+  "toneAiUnavailable": "AI suggestions are not available right now.",
+  "toneAiOffline": "No connection: the offline suggestion is still available.",
   "shareImageFailed": "The image could not be created.",
   "shareImageLong": "Long passage: only the beginning fits on the image.",
   "backupReminderNever": "Your notes are not backed up yet. A backup lets you find them again if you change phones.",

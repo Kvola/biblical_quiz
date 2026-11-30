@@ -428,6 +428,113 @@ class AppLocalizationsEn extends AppLocalizations {
   String get imageThemeCacao => 'Cocoa';
 
   @override
+  String get imageFormat => 'Format';
+
+  @override
+  String get imageFormatPortrait => 'Portrait';
+
+  @override
+  String get imageFormatSquare => 'Square';
+
+  @override
+  String get imageFormatStory => 'Story';
+
+  @override
+  String imageFormatHint(String width, String height) {
+    return '$width × $height pixels';
+  }
+
+  @override
+  String get imageFont => 'Lettering';
+
+  @override
+  String get imageFontClassic => 'Classic';
+
+  @override
+  String get imageFontModern => 'Modern';
+
+  @override
+  String get imageFontScript => 'Handwritten';
+
+  @override
+  String get tonePeace => 'peace';
+
+  @override
+  String get toneLove => 'love';
+
+  @override
+  String get toneHope => 'hope';
+
+  @override
+  String get toneJoy => 'joy';
+
+  @override
+  String get toneMajesty => 'majesty';
+
+  @override
+  String get toneStrength => 'strength';
+
+  @override
+  String get toneWarning => 'warning';
+
+  @override
+  String get toneWisdom => 'wisdom';
+
+  @override
+  String get toneLament => 'trial';
+
+  @override
+  String get toneZeal => 'zeal';
+
+  @override
+  String toneSuggestion(String tone, String theme) {
+    return 'Suggested for this passage ($tone): $theme';
+  }
+
+  @override
+  String toneSuggestionAi(String tone, String theme) {
+    return 'Suggested by AI ($tone): $theme';
+  }
+
+  @override
+  String get toneNone => 'No suggestion for this passage: choose freely.';
+
+  @override
+  String get toneApply => 'Apply';
+
+  @override
+  String get toneApplied => 'Applied';
+
+  @override
+  String get toneAskAi => 'Ask AI';
+
+  @override
+  String get toneAskAiPrivacy =>
+      'Sends the passage reference and an anonymous identifier to the server.';
+
+  @override
+  String toneAiLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more AI suggestions today.',
+      one: '1 more AI suggestion today.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get toneAiQuota =>
+      'No AI suggestions left today. The offline suggestion stays; come back tomorrow.';
+
+  @override
+  String get toneAiUnavailable => 'AI suggestions are not available right now.';
+
+  @override
+  String get toneAiOffline =>
+      'No connection: the offline suggestion is still available.';
+
+  @override
   String get shareImageFailed => 'The image could not be created.';
 
   @override

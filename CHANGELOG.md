@@ -2,6 +2,15 @@
 
 Le numéro de version (`version:` de `pubspec.yaml`, sous la forme `nom+build`) est repris dans le nom des APK de `dist/`. Le numéro de build augmente à chaque version publiée : Android refuse d'installer une mise à jour dont le numéro est inférieur ou égal à celui de la version installée.
 
+## 1.15.0 (build 21) — 30 novembre 2026
+
+- **Image à partager : trois formats**, Portrait 4:5 (1080 × 1350, comme avant), **Carré** (1080 × 1080) et **Story** (1080 × 1920, pour les statuts WhatsApp et les stories, avec des marges là où ces applications affichent leurs boutons). Le choix est gardé.
+- **Trois écritures** pour le verset : **Classique** (comme avant), **Moderne** et **Manuscrite** (police Caveat, licence libre, incluse dans l'application : elle fonctionne hors ligne). Le choix est gardé.
+- **Couleurs suggérées selon le ton du passage** : douceur (paix → Crème, amour → Aurore), espérance (Miel), joie ou zèle (Coucher de soleil), majesté (Bleu nuit), force (Terre cuite), avertissement (Bordeaux), sagesse ou épreuve (Cacao). La suggestion hors ligne repère les mots du passage ; une petite étoile marque la pastille suggérée ; **Appliquer** l'adopte. Le Bleu nuit reste la couleur par défaut.
+- **Demander à l'IA** (facultatif, avec une connexion) : le serveur lit le passage et en donne le ton, ce qui compte quand les mots trompent (« il n'y aura plus ni deuil, ni cri, ni douleur »). Seuls la référence et l'identifiant anonyme de l'appareil sont envoyés. Un passage déjà classé ne coûte rien ; sinon, quota gratuit du jour (20 par défaut, distinct de celui des questions). Sans réponse, quota épuisé ou serveur ancien : un message, et la suggestion hors ligne reste.
+- Le texte du verset prend la plus grande taille qui tient dans l'image, quels que soient le format et l'écriture, et ne dépend plus de la taille du texte choisie dans les réglages du téléphone.
+- Nécessite le module serveur 19.0.3.2.0 pour la suggestion par l'IA (le reste fonctionne sans).
+
 ## 1.14.0 (build 20) — 30 novembre 2026
 
 - **Image à partager : 8 thèmes de couleurs** au lieu de « fond sombre / fond clair » : Bleu nuit (par défaut), Crème, Miel, Aurore, Coucher de soleil, Terre cuite, Bordeaux et Cacao. On choisit d'une touche sur une pastille ; l'aperçu change aussitôt et le choix est gardé pour la fois suivante.

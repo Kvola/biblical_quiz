@@ -1,5 +1,11 @@
-import 'package:biblical_quiz/ui/share/verse_image_themes.dart';
+import 'dart:async';
+
+import 'package:biblical_quiz/ai/ai_bank.dart' show AiQuota;
+import 'package:biblical_quiz/ai/verse_tone_ai.dart';
 import 'package:biblical_quiz/app.dart';
+import 'package:biblical_quiz/domain/verse_tone.dart';
+import 'package:biblical_quiz/online/api.dart';
+import 'package:biblical_quiz/ui/share/verse_image.dart';
 import 'package:biblical_quiz/core/verse_ref.dart';
 import 'package:biblical_quiz/data/notes_repository.dart';
 import 'package:biblical_quiz/data/database.dart';
@@ -10,6 +16,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show PlatformAssetBundle, SystemChannels;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 /// Parcours de bout en bout avec les vrais fichiers de contenu et une base en mémoire.
@@ -22,6 +29,7 @@ void main() {
     WidgetTester tester, {
     Map<String, String> settings = const {},
     String device = 'fr',
+    List<Override> overrides = const [],
   }) async {
     tester.platformDispatcher.localeTestValue = Locale(device);
     tester.platformDispatcher.localesTestValue = [Locale(device)];
@@ -40,6 +48,7 @@ void main() {
           // Un accès aux fichiers neuf par test : le cache partagé de rootBundle
           // garde des futures nées dans l'horloge simulée du test précédent.
           assetBundleProvider.overrideWithValue(PlatformAssetBundle()),
+          ...overrides,
         ],
         child: const BibleQuizApp(),
       ),
@@ -460,6 +469,93 @@ void main() {
     await teardown(tester, db);
   });
 
+  testWidgets('image : suggestion de couleurs, IA à la demande, format et écriture retenus', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.5;
+    addTearDown(tester.view.reset);
+    final ai = _FakeToneService();
+    final db = await pumpApp(
+      tester,
+      settings: {'onboarded': '1'},
+      overrides: [aiToneServiceProvider.overrideWithValue(ai)],
+    );
+    await waitFor(tester, find.text('Lire et répondre'));
+    final nav = tester.element(find.text('Lire et répondre'));
+    // Jean 11:35 « Jésus pleura » : épreuve → Cacao, hors ligne.
+    unawaited(VerseImageScreen.open(nav, [VerseRef.parse('43:11:35')]));
+    await waitFor(tester, find.text('Image du verset'));
+    expect(find.text('Suggéré pour ce passage (épreuve) : Cacao'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byKey(const ValueKey('image-theme-cacao')), matching: find.byKey(const ValueKey('swatch-suggested'))),
+      findsOneWidget,
+    );
+    Future<Map<String, String>> saved() async {
+      final rows = await tester.runAsync(() => db.select(db.settingsEntries).get());
+      return {for (final r in rows!) r.key: r.value};
+    }
+
+    await tester.ensureVisible(find.byKey(const ValueKey('tone-apply')));
+    await tester.tap(find.byKey(const ValueKey('tone-apply')));
+    await settle(tester);
+    expect((await saved())['verseImageTheme'], 'cacao');
+    expect(find.text('Appliqué'), findsOneWidget);
+    expect(tester.widget<Text>(find.text('« Jésus pleura. »')).style?.color, VerseImageTheme.cacao.ink);
+
+    // L'IA (simulée) répond « amour » : la suggestion change, plus de bouton IA.
+    ai.answer = VerseTone.love;
+    await tester.ensureVisible(find.byKey(const ValueKey('tone-ask-ai')));
+    await tester.tap(find.byKey(const ValueKey('tone-ask-ai')));
+    await settle(tester);
+    expect(ai.asked, ['43:11:35']);
+    expect(find.text('Suggéré par l’IA (amour) : Aurore'), findsOneWidget);
+    expect(find.text('Encore 4 suggestions IA aujourd’hui.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('tone-ask-ai')), findsNothing);
+
+    // Format story puis écriture manuscrite : retenus, et appliqués à la carte.
+    await tester.ensureVisible(find.text('Story'));
+    await tester.tap(find.text('Story'));
+    await settle(tester);
+    await tester.ensureVisible(find.text('Manuscrite'));
+    await tester.tap(find.text('Manuscrite'));
+    await settle(tester);
+    final s = await saved();
+    expect((s['verseImageFormat'], s['verseImageFont']), ('story', 'script'));
+    expect(find.text('1080 × 1920 pixels'), findsOneWidget);
+    final card = tester.widget<VerseCard>(find.byType(VerseCard));
+    expect((card.format, card.font), (VerseImageFormat.story, VerseImageFont.script));
+    expect(tester.widget<Text>(find.text('« Jésus pleura. »')).style?.fontFamily, 'Caveat');
+    expect(tester.takeException(), isNull);
+    await teardown(tester, db);
+  });
+
+  testWidgets('image : refus de l’IA (quota) → message, suggestion hors ligne gardée (petit écran)', (tester) async {
+    // 320 points de large : rien ne déborde (boutons de format et d'écriture, pastilles).
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 2.5;
+    addTearDown(tester.view.reset);
+    final ai = _FakeToneService()..error = ApiException('AI_QUOTA', '');
+    final db = await pumpApp(tester, settings: {'onboarded': '1'}, overrides: [aiToneServiceProvider.overrideWithValue(ai)]);
+    await waitFor(tester, find.text('Lire et répondre'));
+    unawaited(VerseImageScreen.open(tester.element(find.text('Lire et répondre')), [VerseRef.parse('43:3:16')]));
+    await waitFor(tester, find.text('Image du verset'));
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('tone-ask-ai')),
+      150,
+      scrollable: find.descendant(of: find.byType(VerseImageScreen), matching: find.byType(Scrollable)).first,
+    );
+    expect(find.text('Suggéré pour ce passage (amour) : Aurore'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('tone-ask-ai')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('tone-ask-ai')));
+    await settle(tester);
+    expect(ai.asked, ['43:3:16'], reason: 'appui reçu');
+    expect(find.textContaining('Suggestions IA du jour épuisées'), findsOneWidget);
+    expect(find.text('Suggéré pour ce passage (amour) : Aurore'), findsOneWidget);
+    final button = tester.widget<ButtonStyleButton>(find.byKey(const ValueKey('tone-ask-ai')));
+    expect(button.onPressed, isNull, reason: 'quota épuisé : bouton désactivé');
+    await teardown(tester, db);
+  });
+
   testWidgets('notes : une note quittée vide disparaît', (tester) async {
     final db = await pumpApp(tester, settings: {'onboarded': '1'});
     await waitFor(tester, find.text('Lire et répondre'));
@@ -553,4 +649,25 @@ void main() {
     expect(find.textContaining('Jean 1').evaluate().isNotEmpty || find.text('Tiré du texte').evaluate().isNotEmpty, isTrue);
     await teardown(tester, db);
   });
+}
+
+/// Service IA simulé : aucune requête réseau.
+class _FakeToneService extends AiToneService {
+  _FakeToneService() : super(api: ApiClient(baseUrl: 'http://invalid.test'), deviceId: () async => 'appareil-de-test-0001');
+
+  VerseTone answer = VerseTone.peace;
+  ApiException? error;
+  final asked = <String>[];
+  final _seen = <String, VerseTone>{};
+
+  @override
+  VerseTone? known(VerseRef ref) => _seen[ref.code];
+
+  @override
+  Future<AiToneResult> ask(VerseRef ref) async {
+    asked.add(ref.code);
+    if (error != null) throw error!;
+    _seen[ref.code] = answer;
+    return AiToneResult(answer, const AiQuota(enabled: true, remaining: 4, daily: 20));
+  }
 }

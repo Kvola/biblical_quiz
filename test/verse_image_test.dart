@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:biblical_quiz/bible/bible.dart';
 import 'package:biblical_quiz/core/verse_ref.dart';
+import 'package:biblical_quiz/domain/verse_tone.dart';
 import 'package:biblical_quiz/l10n/gen/app_localizations.dart';
 import 'package:biblical_quiz/ui/share/verse_image.dart';
 import 'package:flutter/material.dart';
@@ -178,5 +179,94 @@ void main() {
       expect(chosen, VerseImageTheme.burgundy);
       expect(find.bySemanticsLabel('Bordeaux'), findsOneWidget);
     });
+  });
+
+  group('formats et écritures', () {
+    test('largeur 1080 pour tous, hauteur selon le format ; identifiants stables', () {
+      expect(VerseImageFormat.values.map((f) => f.pixels), [(1080, 1350), (1080, 1080), (1080, 1920)]);
+      expect(VerseImageFormat.byId(null), VerseImageFormat.portrait);
+      expect(VerseImageFormat.byId('futur'), VerseImageFormat.portrait);
+      expect(VerseImageFormat.byId('story'), VerseImageFormat.story);
+      expect(VerseImageFont.byId(null), VerseImageFont.classic);
+      expect(VerseImageFont.byId('script'), VerseImageFont.script);
+      expect([...VerseImageFormat.values.map((f) => f.id), ...VerseImageFont.values.map((f) => f.id)],
+          ['portrait', 'square', 'story', 'classic', 'modern', 'script']);
+    });
+
+    test('taille ajustée : le texte tient toujours, la plus grande possible', () {
+      TextStyle style(double size) => TextStyle(fontSize: size, height: 1.4);
+      const box = Size(300, 200);
+      final long = List.filled(30, 'parole').join(' ');
+      final size = fitVerseFontSize(long, style, box, max: 30);
+      expect(size, lessThan(30));
+      bool fits(double s) {
+        final p = TextPainter(text: TextSpan(text: long, style: style(s)), textDirection: TextDirection.ltr)
+          ..layout(maxWidth: box.width);
+        final ok = p.height <= box.height;
+        p.dispose();
+        return ok;
+      }
+      expect(fits(size), isTrue);
+      expect(fits(size + 0.5), isFalse, reason: 'pas plus petit que nécessaire');
+      expect(fitVerseFontSize('Jésus pleura.', style, box, max: 30), 30);
+    });
+
+    testWidgets('chaque format × écriture se rend aux bonnes dimensions, sans débordement', (tester) async {
+      final lsg = loadBible(Translation.lsg);
+      for (final format in VerseImageFormat.values) {
+        // Le plus long passage gardé pour ce format (Romains 8, coupé).
+        final (text, _) = verseImageText(lsg.passage(VerseRef.parse('45:8:1-39')), maxChars: format.maxChars);
+        for (final font in VerseImageFont.values) {
+          final key = GlobalKey();
+          await tester.pumpWidget(
+            MaterialApp(
+              locale: const Locale('fr'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: MediaQuery(
+                // Grand texte d'accessibilité : l'image n'en dépend pas.
+                data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+                child: Center(
+                  child: FittedBox(
+                    child: RepaintBoundary(
+                      key: key,
+                      child: VerseCard(
+                        text: text,
+                        reference: 'Romains 8:1-39 · LSG',
+                        title: 'Plus que vainqueurs',
+                        format: format,
+                        font: font,
+                        theme: VerseImageTheme.honey,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull, reason: '${format.id} × ${font.id}');
+          final verse = find.textContaining('Il n’y a donc maintenant aucune condamnation'.substring(0, 10));
+          final textBox = tester.getRect(verse.evaluate().isEmpty ? find.byType(Text).at(1) : verse);
+          final cardBox = tester.getRect(find.byType(VerseCard));
+          expect(textBox.bottom, lessThanOrEqualTo(cardBox.bottom), reason: '${format.id} × ${font.id}');
+          final png = (await tester.runAsync(() => captureVerseCard(key)))!;
+          final codec = (await tester.runAsync(() => ui.instantiateImageCodec(png)))!;
+          final frame = (await tester.runAsync(codec.getNextFrame))!;
+          expect((frame.image.width, frame.image.height), format.pixels, reason: '${format.id} × ${font.id}');
+          frame.image.dispose();
+        }
+      }
+    });
+  });
+
+  test('chaque ton a un thème et un nom', () async {
+    final fr = await AppLocalizations.delegate.load(const Locale('fr'));
+    for (final t in VerseTone.values) {
+      expect(VerseImageTheme.all, contains(VerseImageTheme.forTone(t)));
+      expect(verseToneLabel(t, fr).trim(), isNotEmpty);
+    }
+    expect(VerseImageTheme.forTone(VerseTone.love), VerseImageTheme.dawn);
+    expect(VerseImageTheme.forTone(VerseTone.warning), VerseImageTheme.burgundy);
   });
 }

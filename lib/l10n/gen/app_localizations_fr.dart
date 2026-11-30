@@ -434,6 +434,116 @@ class AppLocalizationsFr extends AppLocalizations {
   String get imageThemeCacao => 'Cacao';
 
   @override
+  String get imageFormat => 'Format';
+
+  @override
+  String get imageFormatPortrait => 'Portrait';
+
+  @override
+  String get imageFormatSquare => 'Carré';
+
+  @override
+  String get imageFormatStory => 'Story';
+
+  @override
+  String imageFormatHint(String width, String height) {
+    return '$width × $height pixels';
+  }
+
+  @override
+  String get imageFont => 'Écriture';
+
+  @override
+  String get imageFontClassic => 'Classique';
+
+  @override
+  String get imageFontModern => 'Moderne';
+
+  @override
+  String get imageFontScript => 'Manuscrite';
+
+  @override
+  String get tonePeace => 'paix';
+
+  @override
+  String get toneLove => 'amour';
+
+  @override
+  String get toneHope => 'espérance';
+
+  @override
+  String get toneJoy => 'joie';
+
+  @override
+  String get toneMajesty => 'majesté';
+
+  @override
+  String get toneStrength => 'force';
+
+  @override
+  String get toneWarning => 'avertissement';
+
+  @override
+  String get toneWisdom => 'sagesse';
+
+  @override
+  String get toneLament => 'épreuve';
+
+  @override
+  String get toneZeal => 'zèle';
+
+  @override
+  String toneSuggestion(String tone, String theme) {
+    return 'Suggéré pour ce passage ($tone) : $theme';
+  }
+
+  @override
+  String toneSuggestionAi(String tone, String theme) {
+    return 'Suggéré par l’IA ($tone) : $theme';
+  }
+
+  @override
+  String get toneNone =>
+      'Pas de suggestion pour ce passage : choisissez librement.';
+
+  @override
+  String get toneApply => 'Appliquer';
+
+  @override
+  String get toneApplied => 'Appliqué';
+
+  @override
+  String get toneAskAi => 'Demander à l’IA';
+
+  @override
+  String get toneAskAiPrivacy =>
+      'Envoie au serveur la référence du passage et un identifiant anonyme.';
+
+  @override
+  String toneAiLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Encore $count suggestions IA aujourd’hui.',
+      one: 'Encore 1 suggestion IA aujourd’hui.',
+      zero: 'Encore 0 suggestion IA aujourd’hui.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get toneAiQuota =>
+      'Suggestions IA du jour épuisées. La suggestion hors ligne reste là ; revenez demain.';
+
+  @override
+  String get toneAiUnavailable =>
+      'La suggestion par l’IA n’est pas disponible pour le moment.';
+
+  @override
+  String get toneAiOffline =>
+      'Pas de connexion : la suggestion hors ligne reste disponible.';
+
+  @override
   String get shareImageFailed => 'L’image n’a pas pu être créée.';
 
   @override

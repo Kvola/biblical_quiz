@@ -144,6 +144,13 @@ void main() {
     await settings.setVerseImageTheme(null);
     expect((await settings.watch().first).verseImageTheme, isNull);
     expect((await settings.raw()).containsKey('verseImageTheme'), isFalse);
+    expect((s.verseImageFormat, s.verseImageFont), (null, null), reason: 'portrait, classique par défaut');
+    await settings.setVerseImageFormat('story');
+    await settings.setVerseImageFont('script');
+    s = await settings.watch().first;
+    expect((s.verseImageFormat, s.verseImageFont), ('story', 'script'));
+    await settings.setVerseImageFormat(null);
+    expect((await settings.raw()).containsKey('verseImageFormat'), isFalse);
   });
 
   test('couleurs de l’image : l’ancien « fond clair » devient crème, puis cède au nouveau choix', () async {

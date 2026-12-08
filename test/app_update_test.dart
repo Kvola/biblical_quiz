@@ -435,6 +435,22 @@ void main() {
       expect(find.text('Télécharger'), findsNothing);
     });
 
+    testWidgets('bandeau lu par le lecteur d’écran, au-dessus de l’écran de l’application', (tester) async {
+      // La page du Navigator porte une barrière (BlockSemantics) qui masquait,
+      // pour TalkBack, tout ce qui était dessiné avant elle : le bandeau.
+      final semantics = tester.ensureSemantics();
+      await pumpHost(tester, checker: checkerFor(payload()));
+      // Titre et notes lus d’une traite.
+      final banner = find.bySemanticsLabel(RegExp(r'^Version 2\.0\.0 disponible\nCorrections et nouveautés\.$'));
+      expect(banner, findsOneWidget);
+      expect(find.bySemanticsLabel('Télécharger'), findsOneWidget);
+      expect(find.bySemanticsLabel('Plus tard'), findsOneWidget);
+      expect(find.bySemanticsLabel('Accueil'), findsOneWidget, reason: 'l’écran reste lisible aussi');
+      // Annoncé dès qu’il paraît (région « live »).
+      expect(tester.getSemantics(banner).flagsCollection.isLiveRegion, isTrue);
+      semantics.dispose();
+    });
+
     testWidgets('version disponible : télécharger, puis « Plus tard » retenu', (tester) async {
       await pumpHost(tester, checker: checkerFor(payload()));
       expect(find.text('Version 2.0.0 disponible'), findsOneWidget);

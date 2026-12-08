@@ -687,7 +687,13 @@ class _AppUpdateHostState extends State<AppUpdateHost> with WidgetsBindingObserv
         ?banner,
         Expanded(
           key: _childKey,
-          child: MediaQuery.removePadding(context: context, removeTop: banner != null, child: widget.child),
+          // Conteneur d'accessibilité propre à l'application : la barrière de
+          // sa page (BlockSemantics du Navigator) masque sinon, pour TalkBack,
+          // tout ce qui est dessiné avant elle — le bandeau.
+          child: Semantics(
+            container: true,
+            child: MediaQuery.removePadding(context: context, removeTop: banner != null, child: widget.child),
+          ),
         ),
       ],
     );
@@ -734,46 +740,51 @@ class _Banner extends StatelessWidget {
         : SystemUiOverlayStyle.light;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: overlay.copyWith(statusBarColor: Colors.transparent),
-      child: Material(
-        color: bg,
-        child: SafeArea(
-          bottom: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 8, 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(padding: const EdgeInsets.only(top: 2), child: Icon(icon, color: fg)),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(title(s), style: TextStyle(color: fg, fontWeight: FontWeight.w700)),
-                          if (text.isNotEmpty)
-                            Text(text, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg)),
-                        ],
+      // Région « live » : le lecteur d'écran annonce le bandeau dès qu'il paraît.
+      child: Semantics(
+        container: true,
+        liveRegion: true,
+        child: Material(
+          color: bg,
+          child: SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 8, 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(padding: const EdgeInsets.only(top: 2), child: Icon(icon, color: fg)),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(title(s), style: TextStyle(color: fg, fontWeight: FontWeight.w700)),
+                            if (text.isNotEmpty)
+                              Text(text, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg)),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                OverflowBar(
-                  alignment: MainAxisAlignment.end,
-                  spacing: 8,
-                  children: [
-                    if (dismiss != null)
-                      TextButton(
-                        onPressed: onDismiss,
-                        style: TextButton.styleFrom(foregroundColor: fg),
-                        child: Text(dismiss!(s)),
-                      ),
-                    if (action != null) FilledButton(onPressed: onAction, child: Text(action!(s))),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                  OverflowBar(
+                    alignment: MainAxisAlignment.end,
+                    spacing: 8,
+                    children: [
+                      if (dismiss != null)
+                        TextButton(
+                          onPressed: onDismiss,
+                          style: TextButton.styleFrom(foregroundColor: fg),
+                          child: Text(dismiss!(s)),
+                        ),
+                      if (action != null) FilledButton(onPressed: onAction, child: Text(action!(s))),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),

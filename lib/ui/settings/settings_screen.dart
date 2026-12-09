@@ -7,7 +7,7 @@ import '../../providers.dart';
 import '../common.dart';
 
 /// Version affichée dans « À propos » (tenue à jour avec pubspec.yaml ; vérifiée par un test).
-const appVersion = '1.17.0';
+const appVersion = '1.17.1';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});

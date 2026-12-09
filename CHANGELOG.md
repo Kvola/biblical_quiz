@@ -2,6 +2,10 @@
 
 Le numéro de version (`version:` de `pubspec.yaml`, sous la forme `nom+build`) est repris dans le nom des APK de `dist/`. Le numéro de build augmente à chaque version publiée : Android refuse d'installer une mise à jour dont le numéro est inférieur ou égal à celui de la version installée.
 
+## 1.17.1 (build 24) — 9 décembre 2026
+
+- **Bandeau de mise à jour** annoncé par le lecteur d'écran (TalkBack) dès qu'il paraît ; il était jusqu'ici ignoré.
+
 ## 1.17.0 (build 23) — 30 novembre 2026
 
 - **Réglages → Couleurs d'image suggérées par l'IA** (sous « Questions rédigées par IA », visible quand elles sont activées) : désactivé, l'avis de l'IA sur le ton d'un verset n'est plus demandé tout seul à l'ouverture de l'image à partager ; le bouton **Demander à l'IA** reste disponible. Activé par défaut. Les questions rédigées par IA ne changent pas.
